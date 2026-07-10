@@ -39,12 +39,12 @@ public static partial class ConfigPatcher
 	{
 		var pattern = "^(?<prefix>\\s*\"" +
 			Regex.Escape(key) +
-			"\"\\s*\"\\s*)[^\"]*(?<suffix>\"[^\\r\\n]*)$";
+			"\"\\s*\"\\s*)[^\"]*(?<suffix>\"[^\\r\\n]*)(?<lineEnd>\\r?)$";
 
 		return Regex.Replace(
 			content,
 			pattern,
-			$"${{prefix}}{value}${{suffix}}",
+			$"${{prefix}}{value}${{suffix}}${{lineEnd}}",
 			RegexOptions.IgnoreCase | RegexOptions.Multiline);
 	}
 
@@ -55,12 +55,12 @@ public static partial class ConfigPatcher
 	{
 		var pattern = "^(?<prefix>\\s*" +
 			Regex.Escape(key) +
-			"\\s*=\\s*)\\S+(?<suffix>[^\\r\\n]*)$";
+			"\\s*=\\s*)\\S+(?<suffix>[^\\r\\n]*)(?<lineEnd>\\r?)$";
 
 		return Regex.Replace(
 			content,
 			pattern,
-			$"${{prefix}}{value}${{suffix}}",
+			$"${{prefix}}{value}${{suffix}}${{lineEnd}}",
 			RegexOptions.Multiline);
 	}
 }

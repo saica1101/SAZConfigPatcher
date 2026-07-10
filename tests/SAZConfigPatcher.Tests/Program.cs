@@ -4,6 +4,8 @@ var tests = new (string Name, Action Body)[]
 {
 	("Player.txtは指定3項目だけを書き換える", PlayerTextPatchesTargetValuesOnly),
 	("display.cfgは解像度2項目だけを書き換える", DisplayConfigPatchesTargetValuesOnly),
+	("CRLF行末のPlayer.txtも書き換える", PlayerTextPatchesCrLfLines),
+	("CRLF行末のdisplay.cfgも書き換える", DisplayConfigPatchesCrLfLines),
 	("libraryfolders.vdfからSAZ候補パスを作る", LibraryFoldersBuildsCandidatePaths),
 	("SAZフォルダ内の2ファイルを書き換える", InstallDirectoryPatchesFiles),
 };
@@ -93,6 +95,60 @@ void DisplayConfigPatchesTargetValuesOnly()
 	"VSyncOnFlip" "0"
 	"AntiAliasing" "0"
 	""";
+
+	var actual = ConfigPatcher.PatchDisplayConfig(input);
+
+	AssertEqual(expected, actual);
+}
+
+void PlayerTextPatchesCrLfLines()
+{
+	var input = string.Join(
+		"\r\n",
+		[
+			"[AutoOptionSetting]",
+			"DisPlayMode = 1",
+			"ScreenWidth \t= 1920",
+			"ScreenHeight \t= 1080",
+			"",
+			"[Language]",
+			"TextLanguage = \"jp\"",
+			""
+		]);
+	var expected = string.Join(
+		"\r\n",
+		[
+			"[AutoOptionSetting]",
+			"DisPlayMode = 0",
+			"ScreenWidth \t= 800",
+			"ScreenHeight \t= 600",
+			"",
+			"[Language]",
+			"TextLanguage = \"jp\"",
+			""
+		]);
+
+	var actual = ConfigPatcher.PatchPlayerText(input);
+
+	AssertEqual(expected, actual);
+}
+
+void DisplayConfigPatchesCrLfLines()
+{
+	var input = string.Join(
+		"\r\n",
+		[
+			"\"screenwidth\" \"1920\"",
+			"\"screenheight\" \"1080\"",
+			""
+		]);
+	var expected = string.Join(
+		"\r\n",
+		[
+			"\"screenwidth\" \"800\"",
+			"\"screenheight\" \"600\"",
+			""
+		]);
 
 	var actual = ConfigPatcher.PatchDisplayConfig(input);
 
