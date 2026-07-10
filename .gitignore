@@ -38,3 +38,9 @@ coverage*/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# binary files
+artifacts/publish/win-x64/SAZConfigPatcher.exe
+artifacts/release/win-x64/SAZConfigPatcher.exe
+artifacts/SAZConfigPatcher-win-x64.zip
+artifacts/SAZConfigPatcher-win-x64
