@@ -6,15 +6,16 @@ public static class SazConfigFilePatcher
 	{
 		if (string.IsNullOrWhiteSpace(installDirectory))
 		{
-			throw new ArgumentException(
-				"SAZフォルダのパスが空です。",
-				nameof(installDirectory));
+			throw new SazConfigException(
+				SazConfigErrorCode.InstallDirectoryPathEmpty,
+				installDirectory);
 		}
 
 		if (!Directory.Exists(installDirectory))
 		{
-			throw new DirectoryNotFoundException(
-				$"SAZフォルダが見つかりません: {installDirectory}");
+			throw new SazConfigException(
+				SazConfigErrorCode.InstallDirectoryMissing,
+				installDirectory);
 		}
 
 		var displayPath = Path.Combine(installDirectory, "display.cfg");
@@ -23,8 +24,8 @@ public static class SazConfigFilePatcher
 			"Profiles",
 			"Player.txt");
 
-		EnsureFileExists(displayPath);
-		EnsureFileExists(playerPath);
+		EnsureFileExists(displayPath, SazConfigErrorCode.DisplayConfigMissing);
+		EnsureFileExists(playerPath, SazConfigErrorCode.PlayerTextMissing);
 
 		var displayContent = File.ReadAllText(displayPath);
 		var playerContent = File.ReadAllText(playerPath);
@@ -39,15 +40,13 @@ public static class SazConfigFilePatcher
 		return new PatchResult(installDirectory, displayPath, playerPath);
 	}
 
-	private static void EnsureFileExists(string path)
+	private static void EnsureFileExists(string path, SazConfigErrorCode errorCode)
 	{
 		if (File.Exists(path))
 		{
 			return;
 		}
 
-		throw new FileNotFoundException(
-			$"必要な設定ファイルが見つかりません: {path}",
-			path);
+		throw new SazConfigException(errorCode, path);
 	}
 }

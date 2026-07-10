@@ -1,4 +1,5 @@
 using SAZConfigPatcher.Core;
+using System.Globalization;
 
 var tests = new (string Name, Action Body)[]
 {
@@ -10,6 +11,9 @@ var tests = new (string Name, Action Body)[]
 	("SAZフォルダ内の2ファイルを書き換える", InstallDirectoryPatchesFiles),
 	("対話的な起動では終了前に待機する", InteractiveConsoleWaitsBeforeExit),
 	("リダイレクト実行では終了前に待機しない", RedirectedConsoleDoesNotWait),
+	("日本語カルチャでは日本語メッセージを使う", JapaneseCultureUsesJapaneseMessages),
+	("日本語以外のカルチャでは英語メッセージを使う", NonJapaneseCultureUsesEnglishMessages),
+	("既知エラー詳細をカルチャに応じて表示する", KnownFailureDetailsUseCulture),
 };
 
 var failedCount = 0;
@@ -270,6 +274,40 @@ void RedirectedConsoleDoesNotWait()
 		isInputRedirected: true);
 
 	AssertBoolEqual(false, shouldWait);
+}
+
+void JapaneseCultureUsesJapaneseMessages()
+{
+	var messages = LocalizedMessages.ForCulture(
+		CultureInfo.GetCultureInfo("ja-JP"));
+
+	AssertEqual("SAZ設定変更ツール", messages.Title);
+	AssertEqual("終了するには何かキーを押してください...", messages.PressAnyKey);
+}
+
+void NonJapaneseCultureUsesEnglishMessages()
+{
+	var englishMessages = LocalizedMessages.ForCulture(
+		CultureInfo.GetCultureInfo("en-US"));
+	var frenchMessages = LocalizedMessages.ForCulture(
+		CultureInfo.GetCultureInfo("fr-FR"));
+
+	AssertEqual("SAZ Config Patcher", englishMessages.Title);
+	AssertEqual("Press any key to exit...", englishMessages.PressAnyKey);
+	AssertEqual("SAZ Config Patcher", frenchMessages.Title);
+}
+
+void KnownFailureDetailsUseCulture()
+{
+	var messages = LocalizedMessages.ForCulture(
+		CultureInfo.GetCultureInfo("en-US"));
+	var exception = new SazConfigException(
+		SazConfigErrorCode.DisplayConfigMissing,
+		"C:\\SAZ\\display.cfg");
+
+	AssertEqual(
+		"Required config file was not found: C:\\SAZ\\display.cfg",
+		messages.GetFailureDetail(exception));
 }
 
 void AssertEqual(string expected, string actual)
