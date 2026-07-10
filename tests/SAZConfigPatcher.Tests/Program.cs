@@ -8,6 +8,8 @@ var tests = new (string Name, Action Body)[]
 	("CRLF行末のdisplay.cfgも書き換える", DisplayConfigPatchesCrLfLines),
 	("libraryfolders.vdfからSAZ候補パスを作る", LibraryFoldersBuildsCandidatePaths),
 	("SAZフォルダ内の2ファイルを書き換える", InstallDirectoryPatchesFiles),
+	("対話的な起動では終了前に待機する", InteractiveConsoleWaitsBeforeExit),
+	("リダイレクト実行では終了前に待機しない", RedirectedConsoleDoesNotWait),
 };
 
 var failedCount = 0;
@@ -254,6 +256,22 @@ void InstallDirectoryPatchesFiles()
 	}
 }
 
+void InteractiveConsoleWaitsBeforeExit()
+{
+	var shouldWait = ConsoleExitPause.ShouldWaitForKey(
+		isInputRedirected: false);
+
+	AssertBoolEqual(true, shouldWait);
+}
+
+void RedirectedConsoleDoesNotWait()
+{
+	var shouldWait = ConsoleExitPause.ShouldWaitForKey(
+		isInputRedirected: true);
+
+	AssertBoolEqual(false, shouldWait);
+}
+
 void AssertEqual(string expected, string actual)
 {
 	if (expected == actual)
@@ -268,6 +286,17 @@ void AssertEqual(string expected, string actual)
 	Actual:
 	{actual}
 	""");
+}
+
+void AssertBoolEqual(bool expected, bool actual)
+{
+	if (expected == actual)
+	{
+		return;
+	}
+
+	throw new InvalidOperationException(
+		$"Expected: {expected}{Environment.NewLine}Actual: {actual}");
 }
 
 void AssertSequenceEqual(

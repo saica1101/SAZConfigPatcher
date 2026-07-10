@@ -28,6 +28,8 @@ dotnet run --project src\SAZConfigPatcher\SAZConfigPatcher.csproj
 `SuddenAttackZeroPoint_Playtest` フォルダを探索します。書き換えが完了すると、
 対象フォルダと変更済みファイルのパスを表示します。
 
+exeを直接実行した場合、結果を確認できるように最後にキー入力を待ちます。
+
 ## テスト
 
 ```powershell
@@ -39,4 +41,3 @@ dotnet run --project tests\SAZConfigPatcher.Tests\SAZConfigPatcher.Tests.csproj
 ```powershell
 dotnet build
 ```
-
