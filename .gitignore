@@ -1,6 +1,40 @@
-bin/
-obj/
-*.user
-*.suo
-.vs/
+# Build outputs
+[Bb]in/
+[Oo]bj/
 artifacts/
+publish/
+
+# NuGet/package outputs
+packages/
+*.nupkg
+*.snupkg
+
+# IDE and user-specific files
+.vs/
+.vscode/
+.idea/
+*.user
+*.userosscache
+*.suo
+*.rsuser
+*.sln.docstates
+
+# Test and coverage outputs
+TestResults/
+coverage/
+coverage*/
+*.coverage
+*.coveragexml
+*.trx
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
