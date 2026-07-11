@@ -12,10 +12,15 @@ configuration files.
 
 Run `SAZConfigPatcher.exe`. The tool searches Steam for
 `SuddenAttackZeroPoint_Playtest` and updates the target config files
-automatically.
+automatically from the main menu.
 
-When the exe is launched directly, it waits for a key press before closing so
-you can review the result.
+### Main Menu
+
+- `1. Automatically update config files`
+- `2. Get system information`
+- `0. Exit the program`
+
+After running option `1` or `2`, press Enter to return to the main menu.
 
 ### Changes
 
@@ -24,6 +29,19 @@ you can review the result.
 - Changes `ScreenWidth` and `ScreenHeight` in `Player.txt` to `800x600`
 
 Other settings, including the `[Language]` section, are not changed.
+
+### System Information
+
+Option `2` displays PC specs for support requests:
+
+- OS
+- CPU
+- GPU
+- RAM
+- Desktop resolution
+
+After displaying the information, the tool asks whether to copy the support
+template to the clipboard in `y/n` format.
 
 ### Display Language
 
@@ -60,9 +78,15 @@ SAZConfigPatcher は、Steamにインストールされた
 
 `SAZConfigPatcher.exe` を実行すると、Steam内の
 `SuddenAttackZeroPoint_Playtest` を自動探索し、対象の設定ファイルを
-書き換えます。
+メインメニューから書き換えます。
 
-exeを直接実行した場合、結果を確認できるように最後にキー入力を待ちます。
+### メインメニュー
+
+- `1. ファイルの自動書き換えを行う`
+- `2. システム情報の取得`
+- `0. プログラムを終了する`
+
+`1` または `2` の処理後は、Enterキーを押すとメインメニューに戻ります。
 
 ### 変更内容
 
@@ -71,6 +95,19 @@ exeを直接実行した場合、結果を確認できるように最後にキ�
 - `Player.txt` の `ScreenWidth` と `ScreenHeight` を `800x600` に変更
 
 その他の設定や `[Language]` セクションは変更しません。
+
+### システム情報
+
+`2` では、サポート要請時に使うPCスペックを表示します。
+
+- OS
+- CPU
+- GPU
+- RAM
+- デスクトップ解像度
+
+表示後、サポート用テンプレートをクリップボードへコピーするか
+`y/n` 形式で確認します。
 
 ### 表示言語
 

@@ -14,6 +14,10 @@ var tests = new (string Name, Action Body)[]
 	("日本語カルチャでは日本語メッセージを使う", JapaneseCultureUsesJapaneseMessages),
 	("日本語以外のカルチャでは英語メッセージを使う", NonJapaneseCultureUsesEnglishMessages),
 	("既知エラー詳細をカルチャに応じて表示する", KnownFailureDetailsUseCulture),
+	("メインメニューの選択を解釈する", MainMenuParsesSelections),
+	("サポート用システム情報テキストを整形する", SystemInfoSupportTextIsFormatted),
+	("日本語メッセージにメニューと案内文を含める", JapaneseMessagesIncludeMenuText),
+	("英語メッセージにメニューと案内文を含める", EnglishMessagesIncludeMenuText),
 };
 
 var failedCount = 0;
@@ -282,7 +286,9 @@ void JapaneseCultureUsesJapaneseMessages()
 		CultureInfo.GetCultureInfo("ja-JP"));
 
 	AssertEqual("SAZ設定変更ツール", messages.Title);
-	AssertEqual("終了するには何かキーを押してください...", messages.PressAnyKey);
+	AssertEqual(
+		"Enterキーを押すとメインメニューに戻ります...",
+		messages.PressEnterToReturn);
 }
 
 void NonJapaneseCultureUsesEnglishMessages()
@@ -293,7 +299,9 @@ void NonJapaneseCultureUsesEnglishMessages()
 		CultureInfo.GetCultureInfo("fr-FR"));
 
 	AssertEqual("SAZ Config Patcher", englishMessages.Title);
-	AssertEqual("Press any key to exit...", englishMessages.PressAnyKey);
+	AssertEqual(
+		"Press Enter to return to the main menu...",
+		englishMessages.PressEnterToReturn);
 	AssertEqual("SAZ Config Patcher", frenchMessages.Title);
 }
 
@@ -310,6 +318,64 @@ void KnownFailureDetailsUseCulture()
 		messages.GetFailureDetail(exception));
 }
 
+void MainMenuParsesSelections()
+{
+	AssertMenuActionEqual(MainMenuAction.PatchFiles, MainMenu.ParseSelection("1"));
+	AssertMenuActionEqual(MainMenuAction.SystemInfo, MainMenu.ParseSelection("2"));
+	AssertMenuActionEqual(MainMenuAction.Exit, MainMenu.ParseSelection("0"));
+	AssertMenuActionEqual(MainMenuAction.Invalid, MainMenu.ParseSelection("x"));
+}
+
+void SystemInfoSupportTextIsFormatted()
+{
+	var info = new SystemInfo(
+		OperatingSystem: "Windows 11 Pro",
+		Cpu: "AMD Ryzen 7",
+		Gpu: "NVIDIA GeForce RTX",
+		Ram: "32.0 GB",
+		Resolution: "2560 x 1440");
+
+	var actual = SystemInfoFormatter.FormatSupportText(info);
+	var expected = string.Join(
+		Environment.NewLine,
+		[
+			"* In-Game Nickname : ",
+			"* 17-digit Steam ID : ",
+			"* PC Specs :",
+			"  * OS : Windows 11 Pro",
+			"  * CPU : AMD Ryzen 7",
+			"  * GPU : NVIDIA GeForce RTX",
+			"  * RAM : 32.0 GB",
+			"  * Resolution : 2560 x 1440"
+		]);
+
+	AssertEqual(expected, actual);
+}
+
+void JapaneseMessagesIncludeMenuText()
+{
+	var messages = LocalizedMessages.ForCulture(
+		CultureInfo.GetCultureInfo("ja-JP"));
+
+	AssertEqual("メインメニュー", messages.MainMenuTitle);
+	AssertEqual("1. ファイルの自動書き換えを行う", messages.MenuPatchFiles);
+	AssertEqual(
+		"SAZ運営へサポートを要請する際に利用してください。",
+		messages.SystemInfoSupportNotice);
+}
+
+void EnglishMessagesIncludeMenuText()
+{
+	var messages = LocalizedMessages.ForCulture(
+		CultureInfo.GetCultureInfo("en-US"));
+
+	AssertEqual("Main Menu", messages.MainMenuTitle);
+	AssertEqual("1. Automatically update config files", messages.MenuPatchFiles);
+	AssertEqual(
+		"Use this information when requesting support from SAZ operations.",
+		messages.SystemInfoSupportNotice);
+}
+
 void AssertEqual(string expected, string actual)
 {
 	if (expected == actual)
@@ -324,6 +390,17 @@ void AssertEqual(string expected, string actual)
 	Actual:
 	{actual}
 	""");
+}
+
+void AssertMenuActionEqual(MainMenuAction expected, MainMenuAction actual)
+{
+	if (expected == actual)
+	{
+		return;
+	}
+
+	throw new InvalidOperationException(
+		$"Expected: {expected}{Environment.NewLine}Actual: {actual}");
 }
 
 void AssertBoolEqual(bool expected, bool actual)
