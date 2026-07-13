@@ -18,26 +18,20 @@ public static class SazConfigFilePatcher
 				installDirectory);
 		}
 
-		var displayPath = Path.Combine(installDirectory, "display.cfg");
 		var playerPath = Path.Combine(
 			installDirectory,
 			"Profiles",
 			"Player.txt");
 
-		EnsureFileExists(displayPath, SazConfigErrorCode.DisplayConfigMissing);
 		EnsureFileExists(playerPath, SazConfigErrorCode.PlayerTextMissing);
 
-		var displayContent = File.ReadAllText(displayPath);
 		var playerContent = File.ReadAllText(playerPath);
 
-		File.WriteAllText(
-			displayPath,
-			ConfigPatcher.PatchDisplayConfig(displayContent));
 		File.WriteAllText(
 			playerPath,
 			ConfigPatcher.PatchPlayerText(playerContent));
 
-		return new PatchResult(installDirectory, displayPath, playerPath);
+		return new PatchResult(installDirectory, playerPath);
 	}
 
 	private static void EnsureFileExists(string path, SazConfigErrorCode errorCode)

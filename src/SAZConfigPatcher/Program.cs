@@ -71,8 +71,6 @@ static void RunPatchFiles(LocalizedMessages messages)
 		Console.WriteLine(
 			$"{messages.InstallDirectoryLabel}: {result.InstallDirectory}");
 		Console.WriteLine(
-			$"{messages.PatchedFileLabel}: {result.DisplayConfigPath}");
-		Console.WriteLine(
 			$"{messages.PatchedFileLabel}: {result.PlayerTextPath}");
 	}
 	catch (Exception ex) when (IsKnownFailure(ex))

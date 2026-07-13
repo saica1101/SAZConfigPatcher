@@ -30,7 +30,6 @@ public sealed record LocalizedMessages(
 	string UnknownValue,
 	string EmptyInstallPath,
 	string MissingInstallDirectory,
-	string MissingDisplayConfig,
 	string MissingPlayerText,
 	string UnknownError)
 {
@@ -56,8 +55,6 @@ public sealed record LocalizedMessages(
 			SazConfigErrorCode.InstallDirectoryPathEmpty => EmptyInstallPath,
 			SazConfigErrorCode.InstallDirectoryMissing =>
 				$"{MissingInstallDirectory}: {sazException.Path}",
-			SazConfigErrorCode.DisplayConfigMissing =>
-				$"{MissingDisplayConfig}: {sazException.Path}",
 			SazConfigErrorCode.PlayerTextMissing =>
 				$"{MissingPlayerText}: {sazException.Path}",
 			_ => UnknownError
@@ -104,7 +101,6 @@ public sealed record LocalizedMessages(
 		UnknownValue: "不明",
 		EmptyInstallPath: "SAZフォルダのパスが空です。",
 		MissingInstallDirectory: "SAZフォルダが見つかりません",
-		MissingDisplayConfig: "必要な設定ファイルが見つかりません",
 		MissingPlayerText: "必要な設定ファイルが見つかりません",
 		UnknownError: "不明なエラーが発生しました。");
 
@@ -140,7 +136,6 @@ public sealed record LocalizedMessages(
 		UnknownValue: "Unknown",
 		EmptyInstallPath: "SAZ folder path is empty.",
 		MissingInstallDirectory: "SAZ folder was not found",
-		MissingDisplayConfig: "Required config file was not found",
 		MissingPlayerText: "Required config file was not found",
 		UnknownError: "An unknown error occurred.");
 }

@@ -24,7 +24,6 @@ After running option `1` or `2`, press Enter to return to the main menu.
 
 ### Changes
 
-- Changes `screenwidth` and `screenheight` in `display.cfg` to `800x600`
 - Changes `DisPlayMode` in `Player.txt` to `0`
 - Changes `ScreenWidth` and `ScreenHeight` in `Player.txt` to `800x600`
 
@@ -90,7 +89,6 @@ SAZConfigPatcher は、Steamにインストールされた
 
 ### 変更内容
 
-- `display.cfg` の `screenwidth` と `screenheight` を `800x600` に変更
 - `Player.txt` の `DisPlayMode` を `0` に変更
 - `Player.txt` の `ScreenWidth` と `ScreenHeight` を `800x600` に変更
 

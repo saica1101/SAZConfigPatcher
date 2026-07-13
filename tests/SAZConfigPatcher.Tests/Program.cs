@@ -4,11 +4,10 @@ using System.Globalization;
 var tests = new (string Name, Action Body)[]
 {
 	("Player.txtは指定3項目だけを書き換える", PlayerTextPatchesTargetValuesOnly),
-	("display.cfgは解像度2項目だけを書き換える", DisplayConfigPatchesTargetValuesOnly),
 	("CRLF行末のPlayer.txtも書き換える", PlayerTextPatchesCrLfLines),
-	("CRLF行末のdisplay.cfgも書き換える", DisplayConfigPatchesCrLfLines),
 	("libraryfolders.vdfからSAZ候補パスを作る", LibraryFoldersBuildsCandidatePaths),
-	("SAZフォルダ内の2ファイルを書き換える", InstallDirectoryPatchesFiles),
+	("display.cfgなしでPlayer.txtを書き換える", InstallDirectoryPatchesPlayerWithoutDisplayConfig),
+	("display.cfgが存在しても変更しない", InstallDirectoryLeavesDisplayConfigUntouched),
 	("対話的な起動では終了前に待機する", InteractiveConsoleWaitsBeforeExit),
 	("リダイレクト実行では終了前に待機しない", RedirectedConsoleDoesNotWait),
 	("日本語カルチャでは日本語メッセージを使う", JapaneseCultureUsesJapaneseMessages),
@@ -88,29 +87,6 @@ void PlayerTextPatchesTargetValuesOnly()
 	AssertEqual(expected, actual);
 }
 
-void DisplayConfigPatchesTargetValuesOnly()
-{
-	const string input = """
-	"LODWorldShadows" "2"
-	"screenwidth" "2560"
-	"screenHeight" "1440"
-	"VSyncOnFlip" "0"
-	"AntiAliasing" "0"
-	""";
-
-	const string expected = """
-	"LODWorldShadows" "2"
-	"screenwidth" "800"
-	"screenHeight" "600"
-	"VSyncOnFlip" "0"
-	"AntiAliasing" "0"
-	""";
-
-	var actual = ConfigPatcher.PatchDisplayConfig(input);
-
-	AssertEqual(expected, actual);
-}
-
 void PlayerTextPatchesCrLfLines()
 {
 	var input = string.Join(
@@ -139,28 +115,6 @@ void PlayerTextPatchesCrLfLines()
 		]);
 
 	var actual = ConfigPatcher.PatchPlayerText(input);
-
-	AssertEqual(expected, actual);
-}
-
-void DisplayConfigPatchesCrLfLines()
-{
-	var input = string.Join(
-		"\r\n",
-		[
-			"\"screenwidth\" \"1920\"",
-			"\"screenheight\" \"1080\"",
-			""
-		]);
-	var expected = string.Join(
-		"\r\n",
-		[
-			"\"screenwidth\" \"800\"",
-			"\"screenheight\" \"600\"",
-			""
-		]);
-
-	var actual = ConfigPatcher.PatchDisplayConfig(input);
 
 	AssertEqual(expected, actual);
 }
@@ -201,7 +155,7 @@ void LibraryFoldersBuildsCandidatePaths()
 		candidates);
 }
 
-void InstallDirectoryPatchesFiles()
+void InstallDirectoryPatchesPlayerWithoutDisplayConfig()
 {
 	var installDirectory = Path.Combine(
 		Path.GetTempPath(),
@@ -212,16 +166,8 @@ void InstallDirectoryPatchesFiles()
 		var profilesDirectory = Path.Combine(installDirectory, "Profiles");
 		Directory.CreateDirectory(profilesDirectory);
 
-		var displayPath = Path.Combine(installDirectory, "display.cfg");
 		var playerPath = Path.Combine(profilesDirectory, "Player.txt");
 
-		File.WriteAllText(
-			displayPath,
-			"""
-			"LODWorldShadows" "2"
-			"screenwidth" "3840"
-			"screenheight" "2160"
-			""");
 		File.WriteAllText(
 			playerPath,
 			"""
@@ -238,13 +184,6 @@ void InstallDirectoryPatchesFiles()
 
 		AssertEqual(
 			"""
-			"LODWorldShadows" "2"
-			"screenwidth" "800"
-			"screenheight" "600"
-			""",
-			File.ReadAllText(displayPath));
-		AssertEqual(
-			"""
 			[AutoOptionSetting]
 			DisPlayMode = 0
 			ScreenWidth 	= 800
@@ -254,6 +193,47 @@ void InstallDirectoryPatchesFiles()
 			TextLanguage = "jp"
 			""",
 			File.ReadAllText(playerPath));
+	}
+	finally
+	{
+		if (Directory.Exists(installDirectory))
+		{
+			Directory.Delete(installDirectory, recursive: true);
+		}
+	}
+}
+
+void InstallDirectoryLeavesDisplayConfigUntouched()
+{
+	var installDirectory = Path.Combine(
+		Path.GetTempPath(),
+		$"saz-config-patcher-test-{Guid.NewGuid():N}");
+
+	try
+	{
+		var profilesDirectory = Path.Combine(installDirectory, "Profiles");
+		Directory.CreateDirectory(profilesDirectory);
+
+		var displayPath = Path.Combine(installDirectory, "display.cfg");
+		var playerPath = Path.Combine(profilesDirectory, "Player.txt");
+		const string displayContent = """
+		"screenwidth" "3840"
+		"screenheight" "2160"
+		""";
+
+		File.WriteAllText(displayPath, displayContent);
+		File.WriteAllText(
+			playerPath,
+			"""
+			[AutoOptionSetting]
+			DisPlayMode = 1
+			ScreenWidth 	= 3840
+			ScreenHeight 	= 2160
+			""");
+
+		SazConfigFilePatcher.PatchInstallDirectory(installDirectory);
+
+		AssertEqual(displayContent, File.ReadAllText(displayPath));
 	}
 	finally
 	{
@@ -310,11 +290,11 @@ void KnownFailureDetailsUseCulture()
 	var messages = LocalizedMessages.ForCulture(
 		CultureInfo.GetCultureInfo("en-US"));
 	var exception = new SazConfigException(
-		SazConfigErrorCode.DisplayConfigMissing,
-		"C:\\SAZ\\display.cfg");
+		SazConfigErrorCode.PlayerTextMissing,
+		"C:\\SAZ\\Profiles\\Player.txt");
 
 	AssertEqual(
-		"Required config file was not found: C:\\SAZ\\display.cfg",
+		"Required config file was not found: C:\\SAZ\\Profiles\\Player.txt",
 		messages.GetFailureDetail(exception));
 }
 

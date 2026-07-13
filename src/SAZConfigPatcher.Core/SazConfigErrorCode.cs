@@ -4,6 +4,5 @@ public enum SazConfigErrorCode
 {
 	InstallDirectoryPathEmpty,
 	InstallDirectoryMissing,
-	DisplayConfigMissing,
 	PlayerTextMissing
 }
